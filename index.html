@@ -410,7 +410,7 @@ $('#spSave').onclick=()=>{const m=$('#spUrl').value.match(SPRE);if(!m)return;S.s
 $('#spList').onclick=e=>{const p=e.target.closest('[data-pl]'),d=e.target.closest('[data-rm]');if(p){const x=S.sp[+p.dataset.pl];showSp(x.t,x.i)}if(d){S.sp.splice(+d.dataset.rm,1);save();renderSp()}};
 renderSp();refreshIcons();
 /* Tomo Pass: phrase + 1-hour card + encrypted sync */
-const DEF_SYNC='';let SYNC=DEF_SYNC;try{SYNC=localStorage.getItem('tomo.srv')||DEF_SYNC}catch(e){}
+const DEF_SYNC='https://tomo.pzenc.workers.dev';let SYNC=DEF_SYNC;try{SYNC=localStorage.getItem('tomo.srv')||DEF_SYNC}catch(e){}
 S.card=S.card||{name:'Tomo friend',pet:'cat',pfp:''};
 const enc=new TextEncoder(),dec=new TextDecoder();
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -431,7 +431,7 @@ function applyRemote(r){const H=S.hist=S.hist||{};for(const k in r.hist||{}){con
 function refreshAll(){applyTheme();renderSubs();renderLooks();renderSp();renderCombos()}
 async function pull(){const k=await ki(),r=await fetch(SYNC+'/s/'+k.id);if(r.status===404)return null;if(!r.ok)throw 0;return decrypt(k.key,await r.text())}
 async function push(){const k=await ki(),p=pack(),r=await fetch(SYNC+'/s/'+k.id,{method:'PUT',body:await encrypt(k.key,p)});if(!r.ok)throw 0;S.sync.ts=p.ts;S.sync.last=Date.now()}
-async function syncNow(){if(!S.sync||!SYNC)return;try{const r=await pull();if(r)applyRemote(r);await push();save();refreshAll();pstat('Synced at '+new Date().toLocaleTimeString())}catch(e){pstat('Sync failed. Will try again soon.')}}
+async function syncNow(){if(!S.sync||!SYNC)return;try{const r=await pull();if(r)applyRemote(r);const hs=JSON.stringify({...pack(),ts:0});let hh=0;for(let i=0;i<hs.length;i++)hh=(hh*31+hs.charCodeAt(i))|0;if(!r||hh!==S.sync.h){await push();S.sync.h=hh}save();refreshAll();pstat('Synced at '+new Date().toLocaleTimeString())}catch(e){pstat('Sync failed. Will try again soon.')}}
 let sT;function syncSoon(){if(S.sync){clearTimeout(sT);sT=setTimeout(syncNow,8000)}}
 setInterval(()=>{if(!document.hidden)syncNow()},300000);
 async function signIn(p){S.sync={phrase:p.trim()};KI=null;try{const r=await pull();if(!r){S.sync=null;KI=null;drawPass();pstat('No Tomo Pass found for that phrase. Check the spelling.');return}applyRemote(r);await push();S.pass=null;save();refreshAll();drawPass();pstat('Signed in');renewPass()}catch(e){S.sync=null;KI=null;drawPass();pstat('Could not sign in. Check your connection and the sync server.')}}
