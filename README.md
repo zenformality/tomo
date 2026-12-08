@@ -14,6 +14,8 @@ Live at **https://tomo.pc.ci** (◕‿◕)♡
 - 🎨 **Appearance** with theme presets, your own colors, wallpapers, video backgrounds, saved looks and a reset button
 - 🖼️ **Dock icons** with Classic and Flat styles, or your own images
 - 🎧 **Music** with relaxing sounds, plus Spotify songs and playlists you can save
+- ✍️ **Notepad** for longer writing, with autosave, word count and download
+- 🏆 **Profile and leaderboard** with levels, badges and an opt-in weekly board ᕙ(⇀‸↼‶)ᕗ
 - 📝 **Sticky notes** you can drag, resize and rotate, plus images and PDFs (drag, drop or paste them in!)
 - 🐱🐶🐰🦆 **Pets** that follow your mouse, love pets and nap when you're away ฅ^•ﻌ•^ฅ
 - 💳 **Tomo Pass** with a café-order recovery phrase and a QR loyalty card that renews every hour
@@ -39,7 +41,7 @@ To use your own sync server:
 
 1. Create a Cloudflare Worker and paste in `tomo-sync-worker.js`.
 2. Add a KV namespace and bind it with the variable name `TOMO`.
-3. Put your Worker address in the `DEF_SYNC` line of `index.html`.
+3. Put your Worker address in the `SYNC` line of `index.html`, and your site's address in `ORIGINS` at the top of the Worker.
 
 ---
 
